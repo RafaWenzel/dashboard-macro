@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERMINAL MACRO - DÓLAR FUTURO B3</title>
+    <style>
+        :root {
+            --bg-main: #0a0b10;
+            --bg-card: #161b22;
+            --border: #30363d;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --accent: #00ff41; /* Verde Tape Reading */
+            --danger: #ff4444;
+            --warning: #facc15;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Header e Relógio */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+
+        #clock {
+            font-family: 'Courier New', monospace;
+            font-size: 24px;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        /* Grid Principal */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 10px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 12px;
+            overflow: hidden;
+        }
+
+        h2 {
+            font-size: 11px;
+            text-transform: uppercase;
+            margin: 0 0 10px 0;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+            border-left: 3px solid var(--accent);
+            padding-left: 8px;
+        }
+
+        /* Componentes Específicos */
+        .ptax-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px;
+            margin-bottom: 4px;
+            background: #0d1117;
+            border: 1px solid var(--border);
+            font-size: 12px;
+        }
+
+        .ptax-active {
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 0 8px rgba(0, 255, 65, 0.2);
+            font-weight: bold;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            background: #0d1117;
+            color: var(--accent);
+            border: 1px solid var(--border);
+            padding: 10px;
+            font-family: 'Consolas', monospace;
+            resize: none;
+            box-sizing: border-box;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        input {
+            background: #0d1117;
+            border: 1px solid var(--border);
+            color: white;
+            padding: 5px;
+            width: 80px;
+            text-align: center;
+        }
+
+        .blink {
+            animation: blinker 1s linear infinite;
+        }
+
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+
+        .checklist {
+            font-size: 12px;
+            list-style: none;
+            padding: 0;
+        }
+
+        .checklist li {
+            margin-bottom: 5px;
+        }
+
+        /* Responsividade das colunas */
+        .col-3 { grid-column: span 3; }
+        .col-4 { grid-column: span 4; }
+        .col-6 { grid-column: span 6; }
+        .col-8 { grid-column: span 8; }
+        .col-12 { grid-column: span 12; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>
+            <span style="font-weight: 800; letter-spacing: 2px;">DOLAR <span style="color:var(--accent)">COMMAND CENTER</span></span>
+            <span id="vol-alert" style="margin-left: 20px; font-size: 12px;"></span>
+        </div>
+        <div id="clock">00:00:00</div>
+    </div>
+
+    <div class="dashboard-grid">
+        
+        <div class="card col-12">
+            <div class="tradingview-widget-container">
+                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-tickers.js" async>
+                {
+                    "symbols": [
+                        {"proName": "INDEX:DXY", "title": "DXY (Global)"},
+                        {"proName": "FX_IDC:USDBRL", "title": "USD/BRL"},
+                        {"proName": "FX_IDC:USDMXN", "title": "USD/MXN (Pares)"},
+                        {"proName": "BMFBOVESPA:DI1!", "title": "DI1 (Juros BR)"},
+                        {"proName": "TVC:US10Y", "title": "US10Y (Yield)"},
+                        {"proName": "AMEX:EWZ", "title": "EWZ (Bolsa BR)"},
+                        {"proName": "CBOE:VIX", "title": "VIX (Medo)"}
+                    ],
+                    "colorTheme": "dark", "isTransparent": true, "locale": "br"
+                }
+                </script>
+            </div>
+        </div>
+
+        <div class="card col-3">
+            <h2>📍 Pontos e Referências</h2>
+            <div class="input-group">
+                <span>Ajuste:</span>
+                <input type="text" id="ajusteInput" placeholder="0.000">
+            </div>
+            <div class="input-group">
+                <span>Fech:</span>
+                <input type="text" id="fechInput" placeholder="0.000">
+            </div>
+            <hr border="1" color="#30363d">
+            <h2>🕒 Janelas PTAX</h2>
+            <div id="pt1" class="ptax-item"><span>1ª Janela</span> <span>10:00 - 10:10</span></div>
+            <div id="pt2" class="ptax-item"><span>2ª Janela</span> <span>11:00 - 11:10</span></div>
+            <div id="pt3" class="ptax-item"><span>3ª Janela</span> <span>12:00 - 12:10</span></div>
+            <div id="pt4" class="ptax-item"><span>4ª Janela</span> <span>13:00 - 13:10</span></div>
+        </div>
+
+        <div class="card col-6">
+            <h2>📊 Arbitragem (USDBRL vs USDMXN)</h2>
+            <div id="tradingview_chart" style="height: 350px;"></div>
+        </div>
+
+        <div class="card col-3">
+            <h2>✅ Checklist Operacional</h2>
+            <ul class="checklist">
+                <li><input type="checkbox"> Calendário Econômico Lido</li>
+                <li><input type="checkbox"> DI está acompanhando o DXY?</li>
+                <li><input type="checkbox"> Maiores Players (UBS/BGC/ITAU)</li>
+                <li><input type="checkbox"> Stop Loss definido no Profit?</li>
+            </ul>
+            <hr border="1" color="#30363d">
+            <h2>📅 Agenda Econômica</h2>
+            <div class="tradingview-widget-container">
+                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-events.js" async>
+                {
+                    "colorTheme": "dark", "isTransparent": true, "width": "100%", "height": "200",
+                    "locale": "br", "importanceFilter": "0,1"
+                }
+                </script>
+            </div>
+        </div>
+
+        <div class="card col-4">
+            <h2>📝 Anotação do Dia & Viés</h2>
+            <textarea id="notesArea" placeholder="Ex: UBS tomando lote no cheio acima do ajuste. Viés comprador enquanto acima do 5.120..."></textarea>
+        </div>
+
+        <div class="card col-8">
+            <h2>📣 Fluxo de Notícias em Tempo Real</h2>
+            <div class="tradingview-widget-container">
+                <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-timeline.js" async>
+                {
+                    "feedMode": "market", "market": "forex", "colorTheme": "dark",
+                    "isTransparent": true, "displayMode": "regular", "width": "100%", "height": "150", "locale": "br"
+                }
+                </script>
+            </div>
+        </div>
+
+    </div>
+
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <script>
+        // Inicializar Gráfico de Correlação
+        new TradingView.widget({
+            "autosize": true,
+            "symbol": "FX_IDC:USDBRL",
+            "interval": "5",
+            "timezone": "America/Sao_Paulo",
+            "theme": "dark",
+            "style": "1",
+            "locale": "br",
+            "container_id": "tradingview_chart",
+            "studies": [ { "id": "Overlay@tv-basicstudies", "inputs": { "symbol": "FX_IDC:USDMXN" } } ]
+        });
+
+        // Relógio e Alertas Ptax
+        function updateTime() {
+            const now = new Date();
+            const h = now.getHours();
+            const m = now.getMinutes();
+            const s = now.getSeconds();
+            
+            document.getElementById('clock').innerText = now.toLocaleTimeString('pt-BR');
+
+            // Lógica Ptax
+            document.querySelectorAll('.ptax-item').forEach(el => el.classList.remove('ptax-active'));
+            const alertBox = document.getElementById('vol-alert');
+            alertBox.innerHTML = "";
+
+            if (h === 10) document.getElementById('pt1').classList.add('ptax-active');
+            if (h === 11) document.getElementById('pt2').classList.add('ptax-active');
+            if (h === 12) document.getElementById('pt3').classList.add('ptax-active');
+            if (h === 13) document.getElementById('pt4').classList.add('ptax-active');
+
+            // Alerta Pré-Ptax (2 min antes)
+            if ((m >= 58 && m <= 59) && (h >= 9 && h <= 12)) {
+                alertBox.innerHTML = `<span class="blink" style="color:var(--danger)">⚠️ ALERTA: PRÓXIMA JANELA PTAX EM ${60-m}m</span>`;
+            } else if (h === 9 && m === 0) {
+                alertBox.innerHTML = `<span style="color:var(--warning)">🔔 ABERTURA DO MERCADO À VISTA</span>`;
+            }
+        }
+        setInterval(updateTime, 1000);
+
+        // Persistência das Notas
+        const notes = document.getElementById('notesArea');
+        notes.value = localStorage.getItem('dolar_notes') || "";
+        notes.addEventListener('input', () => {
+            localStorage.setItem('dolar_notes', notes.value);
+        });
+
+        // Persistência dos Pontos
+        const inputs = ['ajusteInput', 'fechInput'];
+        inputs.forEach(id => {
+            const el = document.getElementById(id);
+            el.value = localStorage.getItem(id) || "";
+            el.addEventListener('input', () => localStorage.setItem(id, el.value));
+        });
+    </script>
+</body>
+</html>
